@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "bambu-printer": {
+      "command": "npx",
+      "args": ["-y", "@rowbotik/bambu-printer-mcp"],
+      "env": {
+        "PRINTER_HOST": "192.168.1.100",
+        "BAMBU_SERIAL": "01P00A123456789",
+        "BAMBU_TOKEN": "your_access_token",
+        "BAMBU_MODEL": "p1s",
+        "SLICER_TYPE": "bambustudio",
+        "SLICER_PATH": "/Applications/BambuStudio.app/Contents/MacOS/BambuStudio",
+        "BED_TYPE": "textured_plate",
+        "NOZZLE_DIAMETER": "0.4"
+      }
+    }
+  }
+}

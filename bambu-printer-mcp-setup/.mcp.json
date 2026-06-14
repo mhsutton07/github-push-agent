@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "bambu-printer": {
+      "command": "npx",
+      "args": ["-y", "@rowbotik/bambu-printer-mcp"],
+      "env": {
+        "PRINTER_HOST": "${PRINTER_HOST}",
+        "BAMBU_SERIAL": "${BAMBU_SERIAL}",
+        "BAMBU_TOKEN": "${BAMBU_TOKEN}",
+        "BAMBU_MODEL": "${BAMBU_MODEL}",
+        "SLICER_TYPE": "${SLICER_TYPE}",
+        "SLICER_PATH": "${SLICER_PATH}",
+        "BED_TYPE": "${BED_TYPE}",
+        "NOZZLE_DIAMETER": "${NOZZLE_DIAMETER}"
+      }
+    }
+  }
+}

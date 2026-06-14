@@ -1,0 +1,9 @@
+# Never commit real printer credentials
+.env
+
+# Local temp / slicer output
+/tmp/
+*.gcode.3mf
+*.3mf
+*.gcode
+node_modules/
