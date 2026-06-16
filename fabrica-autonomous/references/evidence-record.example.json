@@ -1,0 +1,79 @@
+{
+  "task_id": "B-02",
+  "goal_id": "goal-habit-tracker-001",
+  "parent_task_ids": ["B-01", "D-01"],
+  "title": "Data model + storage layer",
+  "status": "done",
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "statement": "CRUD operations for habits are covered by unit tests, written test-first and initially failing before implementation.",
+      "met": true,
+      "evidence_ref": "check-unit"
+    },
+    {
+      "id": "AC-2",
+      "statement": "Storage layer persists and reloads habits across a simulated restart.",
+      "met": true,
+      "evidence_ref": "check-persist"
+    }
+  ],
+  "trajectory": {
+    "trace_id": "otel-9f3a2c",
+    "summary": "Wrote failing tests for habit CRUD + persistence, confirmed red, implemented src/data/habit.ts and src/data/store.ts using local-first IndexedDB wrapper per R-02 recommendation, looped to green in 2 attempts (first failed on async race, fixed with awaited transaction).",
+    "tool_calls": 14,
+    "subagent_id": "B-02-worker",
+    "decisions": [
+      {
+        "decision": "Use local-first IndexedDB storage rather than a hosted DB.",
+        "rationale": "Goal is a small single-user app; local-first removes backend/ops and matches privacy constraint.",
+        "sources": ["R-02-S1", "R-02-S3"]
+      }
+    ]
+  },
+  "artifacts": [
+    { "name": "habit model", "kind": "file", "uri": "src/data/habit.ts", "sha256": "3b1f...a9" },
+    { "name": "store", "kind": "file", "uri": "src/data/store.ts", "sha256": "c47d...02" },
+    { "name": "data diff", "kind": "code_diff", "uri": "evidence/build/B-02.diff", "sha256": "8aa1...7e" },
+    { "name": "unit test output", "kind": "test_output", "uri": "evidence/build/B-02-test.log", "sha256": "f902...11" }
+  ],
+  "citations": [
+    {
+      "id": "R-02-S1",
+      "tier": "primary",
+      "authority": "MDN Web Docs — IndexedDB API reference",
+      "uri": "https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API",
+      "retrieved_at": "2026-06-16T16:31:00Z",
+      "published_at": "2026-02-10",
+      "quoted_span": "IndexedDB is a low-level API for client-side storage of significant amounts of structured data.",
+      "resolved": true,
+      "span_found": true
+    },
+    {
+      "id": "R-02-S3",
+      "tier": "secondary",
+      "authority": "Local-first software essay (Ink & Switch)",
+      "uri": "https://www.inkandswitch.com/local-first/",
+      "retrieved_at": "2026-06-16T16:32:00Z",
+      "quoted_span": "you own your data, in spite of the cloud",
+      "resolved": true,
+      "span_found": true
+    }
+  ],
+  "verification": {
+    "passed": true,
+    "method": "Vitest unit + persistence suite, run by fresh-context verifier with no write tools.",
+    "verified_by": "Q-01-skeptic",
+    "checks": [
+      { "id": "check-unit", "type": "test", "command": "npm test src/data", "exit_code": 0, "output_uri": "evidence/build/B-02-test.log", "passed": true },
+      { "id": "check-persist", "type": "test", "command": "npm test src/data/persist", "exit_code": 0, "output_uri": "evidence/verify/B-02-persist.log", "passed": true },
+      { "id": "check-lint", "type": "lint", "command": "npm run lint -- src/data", "exit_code": 0, "passed": true }
+    ]
+  },
+  "created_at": "2026-06-16T16:45:00Z",
+  "signature": {
+    "run_id": "fabrica-run-2026-06-16-001",
+    "digest": "sha256:1d4e...c0",
+    "sig": "(dsse-signature-base64)"
+  }
+}

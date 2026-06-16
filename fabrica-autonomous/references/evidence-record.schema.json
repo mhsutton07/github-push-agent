@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fabrica.dev/schemas/evidence-record.schema.json",
+  "title": "Fabrica Evidence Record",
+  "description": "One signed, hash-linked evidence record per atomized task. Modeled on in-toto/SLSA attestation practice so a human can verify a long task list without trusting the agent's word. Every completed task emits exactly one of these.",
+  "type": "object",
+  "required": ["task_id", "goal_id", "status", "acceptance_criteria", "trajectory", "artifacts", "verification", "created_at"],
+  "additionalProperties": false,
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "description": "Stable ID of the atomized task, e.g. 'B-auth-03'."
+    },
+    "goal_id": {
+      "type": "string",
+      "description": "ID of the parent /goals goal this task serves."
+    },
+    "parent_task_ids": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Tasks this one depended on (the edges of the task graph)."
+    },
+    "title": { "type": "string" },
+    "status": {
+      "type": "string",
+      "enum": ["done", "failed", "blocked", "skipped"],
+      "description": "Terminal status. 'done' is only legal when verification.passed is true."
+    },
+    "acceptance_criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "statement", "met"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "statement": { "type": "string", "description": "Plain-language pass condition written BEFORE the task ran." },
+          "met": { "type": "boolean" },
+          "evidence_ref": { "type": "string", "description": "Pointer to the artifact/check proving this criterion (artifact id or verification.checks id)." }
+        }
+      }
+    },
+    "trajectory": {
+      "type": "object",
+      "description": "The 'show your work' record: what the agent actually did.",
+      "required": ["summary"],
+      "additionalProperties": false,
+      "properties": {
+        "trace_id": { "type": "string", "description": "ID of the full execution trace (OTel-style) if captured." },
+        "summary": { "type": "string", "description": "Concise account of the steps taken." },
+        "tool_calls": { "type": "integer", "minimum": 0 },
+        "subagent_id": { "type": "string", "description": "Worker subagent that executed this task, if any." },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["decision", "rationale"],
+            "additionalProperties": false,
+            "properties": {
+              "decision": { "type": "string" },
+              "rationale": { "type": "string" },
+              "sources": { "type": "array", "items": { "type": "string" }, "description": "Source/citation ids justifying this decision." }
+            }
+          }
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "description": "Every output this task produced, bound to a content hash so it cannot be faked or silently changed.",
+      "items": {
+        "type": "object",
+        "required": ["name", "kind", "uri", "sha256"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "kind": {
+            "type": "string",
+            "enum": ["code_diff", "file", "test_output", "screenshot", "image_reference", "research_brief", "design_token", "log", "command_output", "other"]
+          },
+          "uri": { "type": "string", "description": "Repo path or URL to the artifact." },
+          "sha256": { "type": "string", "description": "Content hash of the artifact." }
+        }
+      }
+    },
+    "citations": {
+      "type": "array",
+      "description": "Grounding for any factual claim this task relied on. See grounded-research.md.",
+      "items": {
+        "type": "object",
+        "required": ["id", "tier", "uri", "retrieved_at", "quoted_span", "resolved", "span_found"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "tier": { "type": "string", "enum": ["primary", "secondary"] },
+          "authority": { "type": "string" },
+          "uri": { "type": "string" },
+          "retrieved_at": { "type": "string", "format": "date-time" },
+          "published_at": { "type": "string", "description": "Source's own date, if known (staleness check)." },
+          "quoted_span": { "type": "string", "description": "Exact text the claim rests on." },
+          "resolved": { "type": "boolean", "description": "URL/path actually fetched this run." },
+          "span_found": { "type": "boolean", "description": "Quoted span actually present in fetched content." }
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "description": "Objective, EXTERNAL proof of completion. Never the agent's self-assertion.",
+      "required": ["passed", "method", "checks"],
+      "additionalProperties": false,
+      "properties": {
+        "passed": { "type": "boolean" },
+        "method": {
+          "type": "string",
+          "description": "How completion was proven, e.g. 'pytest exit 0 + screenshot diff + vision judge'."
+        },
+        "verified_by": {
+          "type": "string",
+          "description": "Who/what verified — must be a different pass/agent than the one that did the work."
+        },
+        "checks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "type", "passed"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "type": { "type": "string", "enum": ["test", "lint", "typecheck", "build", "command", "screenshot_diff", "vision_judge", "manual", "security_scan"] },
+              "command": { "type": "string" },
+              "exit_code": { "type": "integer" },
+              "output_uri": { "type": "string", "description": "Saved log/output artifact (hashed)." },
+              "passed": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "created_at": { "type": "string", "format": "date-time" },
+    "signature": {
+      "type": "object",
+      "description": "Optional DSSE-style signature binding the record to the run.",
+      "additionalProperties": false,
+      "properties": {
+        "run_id": { "type": "string" },
+        "digest": { "type": "string", "description": "Hash of the canonicalized record body." },
+        "sig": { "type": "string" }
+      }
+    }
+  }
+}

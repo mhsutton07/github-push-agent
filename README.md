@@ -25,6 +25,18 @@ Traditional `git push` commands can be risky in autonomous environments. This sk
 
 ---
 
+### Related: Fabrica Autonomous Product Build
+
+This repo also ships [`fabrica-autonomous/`](./fabrica-autonomous/README.md) — an
+upgrade that turns Fabrica into a **parallel, autonomous product-building
+workflow**. It pairs with `/goals` to take a goal and build a full product
+end-to-end: grounded research (text **and** proactive visual/image research),
+spec-driven atomized task graphs, parallel orchestration, and a verifiable
+**evidence trail** for every action. When a Fabrica build is complete, it hands
+off to *this* `github-push-agent` skill for the secure, confirmed push.
+
+---
+
 ### Prerequisites
 
 Before using the GitHub Push Agent, ensure the following are configured in your environment:
